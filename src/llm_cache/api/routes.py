@@ -8,11 +8,9 @@ def llm_cache():
     """Endpoint for checking the LLM cache and storing new responses."""
     vector_service = get_vector_service()
 
-    data = request.json
-    if not data:
-        return jsonify({"error": "No JSON body provided"}), 400
-
-    prompt = data.get("prompt")
+    prompt = request.args.get("prompt")
+    if not prompt:
+        return jsonify({"status": "prompt is required"}), 400
 
     embedded_prompt = vector_service.encode_prompt(prompt)
     
@@ -32,14 +30,14 @@ def add_result():
     vector_service = get_vector_service()
     data = request.json
     if not data:
-        return jsonify({"error": "No JSON body provided"}), 400
+        return jsonify({"status": "No JSON body provided"}), 400
 
     prompt = data.get("prompt")
     response = data.get("response")
     model = data.get("model")
 
     if not all([prompt, response, model]):
-        return jsonify({"error": "prompt, response, and model are all required"}), 400
+        return jsonify({"status": "prompt, response, and model are all required"}), 400
 
     try:
         embedded_prompt = vector_service.encode_prompt(prompt)
@@ -49,6 +47,6 @@ def add_result():
             model,
             embedded_prompt
         )
-        return jsonify({"message": "added to cache"}), 200
+        return jsonify({"status": "added to cache"}), 200
     except Exception as e:
-        return jsonify({"error": "there was a problem adding to the cache"}), 500
+        return jsonify({"status": "there was a problem adding to the cache"}), 500
